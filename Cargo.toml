@@ -1,6 +1,6 @@
 [package]
-name = "lx-index"
-version = "1.0.0"
+name = "indecks"
+version = "1.1.0"
 edition = "2021"
 
 [dependencies]

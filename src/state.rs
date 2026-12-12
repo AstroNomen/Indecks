@@ -42,7 +42,7 @@ impl AppState {
         let theme = saved_theme_id
             .as_deref()
             .map(AppTheme::by_id)
-            .unwrap_or_else(AppTheme::parchment);
+            .unwrap_or_else(AppTheme::default);
         let language = saved_lang.unwrap_or_else(|| "zh".to_string());
 
         let mut state = Self {
@@ -649,13 +649,18 @@ impl AppState {
 
     // Config persistence
     fn config_file_path() -> Option<PathBuf> {
+        dirs::config_dir().map(|d| d.join("indecks").join("config.yaml"))
+    }
+
+    fn legacy_config_file_path() -> Option<PathBuf> {
         dirs::config_dir().map(|d| d.join("lx-index").join("config.yaml"))
     }
 
     pub fn load_config_data() -> (Option<PathBuf>, Vec<VaultRecord>, Option<String>, Option<String>) {
-        if let Some(config_path) = Self::config_file_path() {
-            if config_path.exists() {
-                if let Ok(content) = fs::read_to_string(config_path) {
+        let candidates = [Self::config_file_path(), Self::legacy_config_file_path()];
+        for candidate in candidates.into_iter().flatten() {
+            if candidate.exists() {
+                if let Ok(content) = fs::read_to_string(candidate) {
                     if let Ok(config) = serde_yaml::from_str::<AppConfig>(&content) {
                         let path = config.last_vault_path.map(PathBuf::from);
                         return (path, config.vaults, config.theme_id, config.language);

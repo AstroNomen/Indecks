@@ -1,4 +1,4 @@
-# PowerShell Script for Packaging lx Index for Windows (x86_64-pc-windows-msvc)
+﻿# PowerShell Script for Packaging Indecks for Windows (x86_64-pc-windows-msvc)
 param (
     [switch]$SkipBuild = $false
 )
@@ -6,7 +6,7 @@ param (
 $ErrorActionPreference = "Stop"
 
 Write-Host "=============================================" -ForegroundColor Cyan
-Write-Host "  Packaging lx Index for Windows (x64 Release)" -ForegroundColor Cyan
+Write-Host "  Packaging Indecks for Windows (x64 Release)" -ForegroundColor Cyan
 Write-Host "=============================================" -ForegroundColor Cyan
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -27,14 +27,14 @@ $CargoToml = Get-Content (Join-Path $ProjectRoot "Cargo.toml") -Raw
 if ($CargoToml -match 'version\s*=\s*"([^"]+)"') {
     $Version = $matches[1]
 } else {
-    $Version = "1.0.0"
+    $Version = "1.1.0"
 }
-$ReleaseExe = Join-Path $ProjectRoot "target\release\lx-index.exe"
-$DistDir = Join-Path $ProjectRoot "target\release\bundle\windows\lx-index-windows-x64"
-$ZipOutput = Join-Path $ProjectRoot "target\release\lx-index-$Version-windows-x64.zip"
+$ReleaseExe = Join-Path $ProjectRoot "target\release\indecks.exe"
+$DistDir = Join-Path $ProjectRoot "target\release\bundle\windows\indecks-windows-x64"
+$ZipOutput = Join-Path $ProjectRoot "target\release\indecks-$Version-windows-x64.zip"
 
-# Ensure running instance is closed before building so cargo can overwrite target\release\lx-index.exe
-Get-Process lx-index -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+# Ensure running instance is closed before building so cargo can overwrite target\release\indecks.exe
+Get-Process indecks -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 300
 
 # 1. Build release binary if requested or missing
@@ -59,7 +59,7 @@ New-Item -ItemType Directory -Path $DistDir -Force | Out-Null
 
 # 3. Copy files to distribution folder
 Write-Host "[3/4] Copying standalone executable and auxiliary documents..." -ForegroundColor Yellow
-Copy-Item $ReleaseExe -Destination (Join-Path $DistDir "lx-index.exe") -Force
+Copy-Item $ReleaseExe -Destination (Join-Path $DistDir "indecks.exe") -Force
 
 if (Test-Path (Join-Path $ProjectRoot "LICENSE")) {
     Copy-Item (Join-Path $ProjectRoot "LICENSE") -Destination (Join-Path $DistDir "LICENSE.txt") -Force
@@ -68,7 +68,7 @@ if (Test-Path (Join-Path $ProjectRoot "LICENSE")) {
 # Create a clean Windows Quick Start README
 $ReadmeContent = @"
 ========================================================================
-lx Index - Literature Management HUD & Companion Workspace (v$Version)
+Indecks - Literature Management HUD & Companion Workspace (v$Version)
 Lucentia Aesthetics Laboratory | Pure Compiled Native Desktop Application
 ========================================================================
 
@@ -80,7 +80,7 @@ Lucentia Aesthetics Laboratory | Pure Compiled Native Desktop Application
 - 系统级无缝集成：直接调用 Windows 资源管理器精准定位 PDF 与笔记，支持 BibTeX/Citekey 复制。
 
 【快速上手 / Quick Start】
-1. 双击运行 `lx-index.exe` 启动软件。
+1. 双击运行 `indecks.exe` 启动软件。
 2. 首次运行请点击左下角 App Bar 的“文献库”或“设置”按钮，选择本地文件夹作为文献库（Vault）。
    - 例如文献库目录结构：
      <Vault_Root>/

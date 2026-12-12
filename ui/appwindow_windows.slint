@@ -357,43 +357,45 @@ export component AppWindow inherits Window {
 
     // Scholarly Warm Theme Palette (Parchment default)
     in-out property <ThemeColors> theme: {
-        rosewater: #b8685e,
-        flamingo: #9e4e42,
-        pink: #8f4258,
-        mauve: #7a434d,
-        red: #a83232,
-        maroon: #943838,
-        peach: #b55a30,
-        yellow: #b87b1e,
-        green: #3e6b36,
-        teal: #2d6d66,
-        sky: #387d99,
-        sapphire: #286b7b,
-        blue: #2f5d8a,
-        lavender: #65527a,
-        text: #2c2523,
-        subtext1: #453c37,
-        subtext0: #5a4e47,
-        overlay2: #756760,
-        overlay1: #8f8078,
-        overlay0: #a89a92,
-        surface2: #c3b299,
-        surface1: #d5c6b0,
-        surface0: #e2d5c3,
-        base: #fbf5ea,
-        mantle: #f4ece1,
-        crust: #ebe1d3,
-        discard_bg: #6b585022,
-        discard_fg: #3e2e28,
-        reset_bg: #e2d5c366,
-        reset_hover_bg: #e2d5c3,
-        reset_border: #c3b299,
-        reset_fg: #453c37
+        rosewater: #bf5652,
+        flamingo: #b85456,
+        pink: #9c5274,
+        mauve: #be5d65,
+        red: #a84448,
+        maroon: #b85456,
+        peach: #855a92,
+        yellow: #9e6f28,
+        green: #467554,
+        teal: #337872,
+        sky: #337872,
+        sapphire: #5b649e,
+        blue: #5b649e,
+        lavender: #855a92,
+        text: #243447,
+        subtext1: #4c5a70,
+        subtext0: #606e82,
+        overlay2: #6b768a,
+        overlay1: #768094,
+        overlay0: #8f98aa,
+        surface2: #c2b9aa,
+        surface1: #d4ccbe,
+        surface0: #e2dcd0,
+        base: #f5f2eb,
+        mantle: #ebe6dc,
+        crust: #dfd8ca,
+        accent: #be5d65,
+        accent_secondary: #855a92,
+        discard_bg: #56637a20,
+        discard_fg: #56637a,
+        reset_bg: #e2dcd066,
+        reset_hover_bg: #e2dcd0,
+        reset_border: #c2b9aa,
+        reset_fg: #4c5a70
     };
 
     // UI Localization strings
     in-out property <I18nStrings> strings: {
-        app_title: "lx Index - 文献管理",
+        app_title: "Indecks - 文献管理",
         perspectives_header: "文献状态",
         all_items: "全部文献",
         unread: "未读",
@@ -455,9 +457,13 @@ export component AppWindow inherits Window {
         cancel: "取消",
         active_vault: "当前使用中",
         switch_vault: "切换到此库",
-        unmanage_hint: "注：移除仅从 lx Index 取消管理，绝不会删除本地磁盘上的任何文献文件。",
+        unmanage_hint: "注：移除仅从 Indecks 取消管理，绝不会删除本地磁盘上的任何文献文件。",
         close: "完成",
-        theme_parchment_title: "羊皮古雅 · Parchment Warm (默认推荐)",
+        theme_persimoon_dawn_title: "柿月破晓 · Persimoon Dawn (默认推荐)",
+        theme_persimoon_dawn_desc: "莫兰迪晨霭道林纸底色，深海星墨搭配暮柿粉橙点睛，温润通透且久看护眼。",
+        theme_everforest_title: "幽林常青 · Everforest",
+        theme_everforest_desc: "温润森林绿调与柔和米白纸底，松青与苔绿自然交织，舒缓减压适合长时研读。",
+        theme_parchment_title: "羊皮古雅 · Parchment Warm",
         theme_parchment_desc: "温润微黄羊皮纸底色，深邃典雅古墨字体，尽显藏书楼古籍书香。",
         theme_rose_pine_title: "暮光晨曦 · Rosé Pine Dawn",
         theme_rose_pine_desc: "经典暮光柔和色系，优雅微醺紫调与暖白纸底，静谧舒适。",
@@ -480,7 +486,7 @@ export component AppWindow inherits Window {
         unknown_authors: "未知作者"
     };
 
-    in-out property <string> current-theme-id: "parchment";
+    in-out property <string> current-theme-id: "persimoon_dawn";
     in-out property <string> current-language: "zh";
     in-out property <string> brand-script-font: "Segoe Script";
     in-out property <string> brand-serif-font: "Georgia";
@@ -558,7 +564,7 @@ export component AppWindow inherits Window {
 
     in-out property <string> new-project-input: "";
     in-out property <string> new-tag-input: "";
-    in-out property <string> app-version: "v1.0.0";
+    in-out property <string> app-version: "v1.1.0";
 
     // Window Control Callbacks (Frameless Metro Window)
     callback window-drag();
@@ -668,15 +674,7 @@ export component AppWindow inherits Window {
                         alignment: start;
 
                         Text {
-                            text: "lx";
-                            font-family: root.brand-script-font;
-                            font-size: 26px;
-                            color: root.theme.accent;
-                            vertical-alignment: center;
-                        }
-
-                        Text {
-                            text: "Index";
+                            text: "Indecks";
                             font-family: root.brand-serif-font;
                             font-size: 26px;
                             font-weight: 700;
@@ -2233,17 +2231,22 @@ export component AppWindow inherits Window {
                         }
 
                         // Existing tags wrapped tag cloud
-                        if root.inspector-tags.length > 0 : FlexboxLayout {
-                            flex-wrap: wrap;
-                            spacing: 6px;
+                        if root.inspector-tags.length > 0 : Rectangle {
+                            height: win-inspector-tags-cloud.preferred-height;
 
-                            for tag[t_idx] in root.inspector-tags : MetroTagChip {
-                                text: tag;
-                                removable: true;
-                                text-color: root.theme.accent;
-                                base-bg: root.theme.accent.transparentize(85%);
-                                border-col: root.theme.accent.transparentize(60%);
-                                remove => { root.remove-tag(t_idx); }
+                            win-inspector-tags-cloud := FlexboxLayout {
+                                width: parent.width;
+                                flex-wrap: wrap;
+                                spacing: 6px;
+
+                                for tag[t_idx] in root.inspector-tags : MetroTagChip {
+                                    text: tag;
+                                    removable: true;
+                                    text-color: root.theme.accent;
+                                    base-bg: root.theme.accent.transparentize(85%);
+                                    border-col: root.theme.accent.transparentize(60%);
+                                    remove => { root.remove-tag(t_idx); }
+                                }
                             }
                         }
                     }
@@ -2902,13 +2905,86 @@ export component AppWindow inherits Window {
                             width: parent.width / 4;
                             height: parent.height;
 
-                            VerticalLayout {
-                                padding-right: 14px;
-                                vertical-stretch: 1;
-                                spacing: 8px;
+                            Flickable {
+                                width: parent.width;
+                                height: parent.height;
+                                content-height: win-themes-list.preferred-height + 8px;
 
-                                // Parchment
-                                Rectangle {
+                                win-themes-list := VerticalLayout {
+                                    width: parent.width;
+                                    padding-right: 14px;
+                                    spacing: 8px;
+
+                                    // Persimoon Dawn (Default)
+                                    Rectangle {
+                                        height: 64px;
+                                        background: root.current-theme-id == "persimoon_dawn" ? root.theme.accent.transparentize(90%) : (th0.has-hover ? root.theme.surface0.transparentize(50%) : #00000000);
+                                        border-radius: 2px;
+                                        border-width: 1px;
+                                        border-color: root.current-theme-id == "persimoon_dawn" ? root.theme.accent : (th0.has-hover ? root.theme.surface2.transparentize(60%) : #00000000);
+                                        animate background { duration: 80ms; }
+                                        animate border-color { duration: 80ms; }
+
+                                        th0 := TouchArea {
+                                            clicked => { root.switch-theme("persimoon_dawn"); }
+                                            mouse-cursor: pointer;
+                                        }
+
+                                        VerticalLayout {
+                                            padding: 10px;
+                                            alignment: center;
+                                            spacing: 2px;
+
+                                            Text {
+                                                text: root.strings.theme_persimoon_dawn_title;
+                                                color: root.theme.text;
+                                                font-size: 13px;
+                                                font-weight: 600;
+                                            }
+                                            Text {
+                                                text: root.strings.theme_persimoon_dawn_desc;
+                                                color: root.theme.subtext1;
+                                                font-size: 11px;
+                                            }
+                                        }
+                                    }
+
+                                    // Everforest
+                                    Rectangle {
+                                        height: 64px;
+                                        background: root.current-theme-id == "everforest" ? root.theme.accent.transparentize(90%) : (th6.has-hover ? root.theme.surface0.transparentize(50%) : #00000000);
+                                        border-radius: 2px;
+                                        border-width: 1px;
+                                        border-color: root.current-theme-id == "everforest" ? root.theme.accent : (th6.has-hover ? root.theme.surface2.transparentize(60%) : #00000000);
+                                        animate background { duration: 80ms; }
+                                        animate border-color { duration: 80ms; }
+
+                                        th6 := TouchArea {
+                                            clicked => { root.switch-theme("everforest"); }
+                                            mouse-cursor: pointer;
+                                        }
+
+                                        VerticalLayout {
+                                            padding: 10px;
+                                            alignment: center;
+                                            spacing: 2px;
+
+                                            Text {
+                                                text: root.strings.theme_everforest_title;
+                                                color: root.theme.text;
+                                                font-size: 13px;
+                                                font-weight: 600;
+                                            }
+                                            Text {
+                                                text: root.strings.theme_everforest_desc;
+                                                color: root.theme.subtext1;
+                                                font-size: 11px;
+                                            }
+                                        }
+                                    }
+
+                                    // Parchment
+                                    Rectangle {
                                     height: 64px;
                                     background: root.current-theme-id == "parchment" ? root.theme.accent.transparentize(90%) : (th1.has-hover ? root.theme.surface0.transparentize(50%) : #00000000);
                                     border-radius: 2px;
@@ -3076,6 +3152,7 @@ export component AppWindow inherits Window {
                                         }
                                     }
                                 }
+                                }
                             }
                         }
 
@@ -3155,7 +3232,7 @@ export component AppWindow inherits Window {
                         }
 
                         // -----------------------------------------------------
-                        // TAB 3: ABOUT LUCENTIA & LX INDEX
+                        // TAB 3: ABOUT LUCENTIA & INDECKS
                         // -----------------------------------------------------
                         Rectangle {
                             x: parent.width * 3 / 4;
@@ -3192,15 +3269,7 @@ export component AppWindow inherits Window {
                                                 alignment: start;
 
                                                 Text {
-                                                    text: "lx";
-                                                    font-family: root.brand-script-font;
-                                                    font-size: 26px;
-                                                    color: root.theme.accent;
-                                                    vertical-alignment: center;
-                                                }
-
-                                                Text {
-                                                    text: "Index";
+                                                    text: "Indecks";
                                                     font-family: root.brand-serif-font;
                                                     font-size: 24px;
                                                     font-weight: 700;

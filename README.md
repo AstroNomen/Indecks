@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/icon_256.png" width="128" height="128" alt="lx-Index Logo" />
-  <h1>lx-Index</h1>
+  <img src="assets/icon_256.png" width="128" height="128" alt="Indecks Logo" />
+  <h1>Indecks</h1>
   <p>Local-first literature management HUD and workspace for academic researchers.</p>
 
 <p>
@@ -19,7 +19,7 @@
 
 ## Overview
 
-lx-Index is a compiled, local-first literature management desktop application. Metadata and annotations are synchronized losslessly through standard Markdown YAML frontmatter.
+Indecks is a compiled, local-first literature management desktop application. Metadata and annotations are synchronized losslessly through standard Markdown YAML frontmatter.
 
 ---
 
@@ -47,24 +47,24 @@ Pre-compiled binary releases are available on the [Releases](https://github.com/
 
 ### macOS (Apple Silicon)
 
-1. Download `lx-index-1.0.0-macOS.dmg`.
-2. Open the disk image and drag `lx Index.app` into your `/Applications` directory.
+1. Download `indecks-1.1.0-macOS.dmg`.
+2. Open the disk image and drag `Indecks.app` into your `/Applications` directory.
 3. **Gatekeeper Notice**: Because community open-source binaries are not signed with a paid Apple Developer ID certificate, macOS Gatekeeper may display a verification warning on first launch. To bypass:
-   - Right-click (or Control-click) `lx Index.app` in `/Applications` and select **Open**; or
+   - Right-click (or Control-click) `Indecks.app` in `/Applications` and select **Open**; or
 
    - Run the following terminal command to remove the quarantine attribute:
 
      ```bash
-     xattr -cr "/Applications/lx Index.app"
+     xattr -cr "/Applications/Indecks.app"
      ```
 
 *Intel Mac Users*: Prebuilt DMG binaries are compiled for Apple Silicon (`aarch64`). To run on an Intel Mac, please build from source following the instructions below.
 
 ### Windows (x64)
 
-1. Download `lx-index-1.0.0-windows-x64.zip`.
+1. Download `indecks-1.1.0-windows-x64.zip`.
 2. Extract the archive to any folder.
-3. Run `lx-index.exe` directly.
+3. Run `indecks.exe` directly.
    - The application runs portably without requiring installation or administrative privileges.
 
 ### Building from Source
@@ -82,14 +82,14 @@ cargo build --release
 
 The compiled binary will be located at:
 
-- **macOS**: `target/release/lx-index`
-- **Windows**: `target/release/lx-index.exe`
+- **macOS**: `target/release/indecks`
+- **Windows**: `target/release/indecks.exe`
 
 ---
 
 ## Vault Structure & Metadata Protocol
 
-lx-Index organizes literature into local directories termed **Vaults**. A vault groups papers into academic fields (folders), accompanied by companion Markdown notes and original PDF files.
+Indecks organizes literature into local directories termed **Vaults**. A vault groups papers into academic fields (folders), accompanied by companion Markdown notes and original PDF files.
 
 ### Directory Layout
 
@@ -161,8 +161,8 @@ Global settings (registered vault paths, active theme, interface language, and d
 
 | Platform | Configuration File Path                              |
 | -------- | ---------------------------------------------------- |
-| macOS    | `~/Library/Application Support/lx-index/config.yaml` |
-| Windows  | `%APPDATA%\lx-index\config.yaml`                     |
+| macOS    | `~/Library/Application Support/indecks/config.yaml` |
+| Windows  | `%APPDATA%\indecks\config.yaml`                     |
 
 Configuration files are human-readable YAML and can be backed up or transferred across workstations.
 

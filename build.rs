@@ -14,7 +14,7 @@ fn main() {
     {
         let mut res = winres::WindowsResource::new();
         res.set_icon("assets/app_icon.ico");
-        res.set("ProductName", "lx Index");
+        res.set("ProductName", "Indecks");
         res.set("FileDescription", "Literature Management HUD");
         res.set("LegalCopyright", "© 2026 Lucentia");
         if let Err(e) = res.compile() {

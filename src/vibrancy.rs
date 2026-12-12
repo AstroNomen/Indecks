@@ -335,7 +335,7 @@ unsafe extern "C" fn on_window_will_enter_fullscreen(
             std::mem::transmute(objc_msgSend.as_ptr());
         msg_send_bool(win, sel_set_titlebar_transparent as _, false);
 
-        // 2. Make title visible so macOS renders centered "lx Index" in the drop-down titlebar
+        // 2. Make title visible so macOS renders centered "Indecks" in the drop-down titlebar
         let sel_set_title_visibility = sel_registerName(b"setTitleVisibility:\0".as_ptr() as *const _);
         let msg_send_usize: unsafe extern "C" fn(*mut std::ffi::c_void, *const std::ffi::c_void, usize) =
             std::mem::transmute(objc_msgSend.as_ptr());
@@ -965,12 +965,12 @@ unsafe fn apply_vibrancy_to_nswindow(window: *mut std::ffi::c_void) {
     // titleVisibility = NSWindowTitleHidden (1)
     msg_send_usize_set(window, sel_set_title_visibility as _, 1);
 
-    // Set window title to "lx Index" (used in fullscreen centered titlebar)
+    // Set window title to "Indecks" (used in fullscreen centered titlebar)
     let ns_str_cls = objc_getClass(b"NSString\0".as_ptr() as *const _);
     let sel_str_with_utf8 = sel_registerName(b"stringWithUTF8String:\0".as_ptr() as *const _);
     let msg_send_str: unsafe extern "C" fn(*const std::ffi::c_void, *const std::ffi::c_void, *const std::ffi::c_char) -> *mut std::ffi::c_void =
         std::mem::transmute(objc_msgSend.as_ptr());
-    let title_ns_str = msg_send_str(ns_str_cls as _, sel_str_with_utf8 as _, b"lx Index\0".as_ptr() as _);
+    let title_ns_str = msg_send_str(ns_str_cls as _, sel_str_with_utf8 as _, b"Indecks\0".as_ptr() as _);
     let msg_send_ptr: unsafe extern "C" fn(*mut std::ffi::c_void, *const std::ffi::c_void, *mut std::ffi::c_void) =
         std::mem::transmute(objc_msgSend.as_ptr());
     msg_send_ptr(window, sel_set_title as _, title_ns_str);
@@ -1174,16 +1174,16 @@ pub fn setup_macos_menu_bar(lang: &str) -> bool {
         // Create Main Menu Bar
         let main_menu = create_menu("MainMenu");
 
-        // 1. App Submenu (lx-Index)
-        let app_menu_item = create_item("lx-Index");
-        let app_menu = create_menu("lx-Index");
-        add_item_to_menu(app_menu, if is_zh { "关于 lx-Index" } else { "About lx-Index" }, Some(b"orderFrontStandardAboutPanel:\0"), "", None);
+        // 1. App Submenu (Indecks)
+        let app_menu_item = create_item("Indecks");
+        let app_menu = create_menu("Indecks");
+        add_item_to_menu(app_menu, if is_zh { "关于 Indecks" } else { "About Indecks" }, Some(b"orderFrontStandardAboutPanel:\0"), "", None);
         add_sep(app_menu);
-        add_item_to_menu(app_menu, if is_zh { "隐藏 lx-Index" } else { "Hide lx-Index" }, Some(b"hide:\0"), "h", None);
+        add_item_to_menu(app_menu, if is_zh { "隐藏 Indecks" } else { "Hide Indecks" }, Some(b"hide:\0"), "h", None);
         add_item_to_menu(app_menu, if is_zh { "隐藏其他" } else { "Hide Others" }, Some(b"hideOtherApplications:\0"), "h", Some((1 << 20) | (1 << 19))); // Cmd + Opt + H
         add_item_to_menu(app_menu, if is_zh { "显示全部" } else { "Show All" }, Some(b"unhideAllApplications:\0"), "", None);
         add_sep(app_menu);
-        add_item_to_menu(app_menu, if is_zh { "退出 lx-Index" } else { "Quit lx-Index" }, Some(b"terminate:\0"), "q", None);
+        add_item_to_menu(app_menu, if is_zh { "退出 Indecks" } else { "Quit Indecks" }, Some(b"terminate:\0"), "q", None);
         msg_send_void_obj(app_menu_item, sel_set_submenu as _, app_menu);
         msg_send_void_obj(main_menu, sel_add_item as _, app_menu_item);
 

@@ -462,4 +462,31 @@ This section documents the experimental quick-browse **Stack View** (physical in
 
 ---
 
-*Document version: 1.0.0-stack — Updated 2026-12-12 on macOS 15.8.4 for Quick-Browse Stack View, Native Haptics & Icon-Text Optical Alignment.*
+## 7. [2026-12-12] Indecks v1.1.0 Rebrand, New APCA-Calibrated Themes & Layout Fixes (branch `macOS`)
+
+### 7.1 Brand Rename to `Indecks` & Version Bump (`v1.1.0`)
+1. **Crate, Binary & Metadata**:
+   - Renamed package in `Cargo.toml` from `lx-index` (`1.0.0`) to `indecks` (`1.1.0`); updated `src/main.rs` crate imports (`use indecks::...`), `build.rs` (`ProductName = "Indecks"`), `scripts/package_macos.sh` (`Indecks.app`, `com.lucentia.indecks`, `indecks-1.1.0-macOS.dmg`), and `scripts/package_windows.ps1` (`indecks.exe`, `indecks-1.1.0-windows-x64.zip`).
+   - Updated all UI titles, sidebar brand headers, About modals, macOS native menu bar & fullscreen title (`src/vibrancy.rs`), folder picker prompts (`src/ops.rs`), bilingual localization (`src/i18n.rs`), and bilingual documentation (`README.md`, `README_zh.md`) to **Indecks** (`v1.1.0`).
+2. **Lossless Config Migration (`src/state.rs`)**:
+   - Updated primary config path to `<config_dir>/indecks/config.yaml` while retaining automatic read fallback to legacy `<config_dir>/lx-index/config.yaml` so existing users preserve vaults and preferences seamlessly on upgrade.
+
+### 7.2 Two New APCA-Calibrated Color Schemes (`src/theme.rs`, `src/i18n.rs`, `ui/models.slint`, `ui/appwindow*.slint`)
+1. **`Persimoon Dawn` (`id: "persimoon_dawn"`, Chinese: `柿月破晓 · Persimoon Dawn`) — New Default**:
+   - Designed from `persimoon.md` / `persimoon.html` (`Persimoon Dawn` flavor) and calibrated against APCA (Lc) contrast targets while respecting all Persimoon guardrails (surface-only `minttint`, no light-mode `apricite`/`blushsky` text, and deep sea ink `#243447` strictly reserved for primary typography, never decorative elements).
+   - Uses `Maple` (`#BE5D65`, APCA `Lc +61.3` on `#F5F2EB`, `Lc -74.4` white button text) as primary action accent, twilight pink-purple (`#855A92`, `Lc +69.2`) as secondary/tag accent, and twilight lavender (`#5B649E`, `Lc +70.2`), mint (`#337872`), celadon (`#467554`), and amber (`#9E6F28`) for semantic status roles.
+   - `AppTheme::default()`, `AppTheme::by_id()` fallback, `AppState::new()`, and all Slint default `theme` / `current-theme-id` properties now default to `persimoon_dawn` (preserving explicit `"parchment"` backward compatibility).
+2. **`Everforest` (`id: "everforest"`, Chinese: `幽林常青 · Everforest`)**:
+   - Soft sage-cream paper (`#F3EFE0` / `#EAE5D2` / `#E0DAC5`) paired with deepened, low-glare forest slate ink (`#394642`, APCA `Lc +83.3`), deep evergreen pine (`#2F6B53`, `Lc +71.4`, white button text `Lc -86.2`), and deep moss (`#4F6D24`, `Lc +69.9`).
+3. **Scrollable Theme Picker**:
+   - Wrapped the Settings → Color Palette list (now 7 themes) in a `Flickable` across `ui/appwindow.slint`, `ui/appwindow_macos.slint`, and `ui/appwindow_windows.slint` to prevent vertical overflow.
+
+### 7.3 Visual Layout Bug Fixes (`ui/appwindow.slint`, `ui/appwindow_macos.slint`, `ui/appwindow_windows.slint`)
+1. **Center Pane Status Bar Misplacement**:
+   - Fixed a nesting bug where the bottom document-count status bar (`root.status-bar-text`) and its top divider were accidentally placed inside `if root.star-filter-open : Rectangle`, causing the bar to be hidden normally and appear floating in the vertical center of Pane 2 when opening the star filter popover. Moved both elements into Pane 2's main `VerticalLayout` bottom.
+2. **Inspector Tags Cloud Overlap & Section Spacing**:
+   - Wrapped `inspector-tags` and `inspector-projects` `FlexboxLayout` blocks inside explicit `Rectangle { height: <cloud>.preferred-height; ... width: parent.width; }` containers so Slint accurately accounts for wrapped multi-row heights, and removed the redundant divider under Tags Manager in `ui/appwindow.slint` / `ui/appwindow_macos.slint` that previously cut through the final tag row and compressed spacing before System Actions.
+
+---
+
+*Document version: 1.1.0 — Updated 2026-12-12 on macOS for Indecks v1.1.0 rebrand, Persimoon Dawn & Everforest themes, and UI layout fixes.*
