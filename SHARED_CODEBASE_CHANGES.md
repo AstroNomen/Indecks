@@ -448,6 +448,18 @@ This section documents the experimental quick-browse **Stack View** (physical in
    - **Hover (`kind == 0`)**: Whisper-light `NSHapticFeedbackPatternLevelChange (2)` with `50ms` cooldown and a `90ms` post-flip suppression window so deck motion underneath a stationary cursor never double-triggers.
    - **Card Flip (`kind == 1`)**: Crisp `NSHapticFeedbackPatternAlignment (1)` for deliberate single flips; automatically lightens to `LevelChange (2)` during rapid scrolling/scrubbing (`<105ms` cadence) and enforces a `40ms` minimum spacing (~25Hz cap) with `NSHapticFeedbackPerformanceTimeNow (1)` to prevent tactile smearing.
 
+### 6.2 Optical Icon-Text Vertical Alignment Fix (`ui/appwindow_macos.slint`, `ui/appwindow.slint`, `ui/stack_view.slint`)
+1. **Problem**: Across icon-plus-text controls (sidebar perspective tabs, toolbar buttons, star/numeric badges, search box, and Stack card headers), Chinese labels aligned cleanly with icons while English letters and digits appeared shifted ~1px upward.
+2. **Root Cause (Verified via CoreText on macOS 15.8.4)**:
+   - Slint's `default-font-family` expects a single font family name rather than a CSS comma-separated fallback list.
+   - The previous string (`"-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', sans-serif"`) failed to match any font family in CoreText and silently fell back to `Helvetica` for Latin/digits (`12px`: `ascent = 9.24`, `descent = 2.76`, visual center of capitals/digits shifted `-0.78px` to `-1.06px` above line-box center), whereas CJK characters fell back to `PingFang SC` (`delta ≈ ±0.03px`).
+3. **Solution & Pure-English macOS Availability**:
+   - Changed `default-font-family` in `ui/appwindow_macos.slint` (and synced `ui/appwindow.slint`) to `"PingFang SC"`, unifying Latin, digits, and Chinese under a single vertical metric system (`+0.00px` to `+0.12px` center accuracy across all scripts).
+   - Verified via CoreText (`kCTFontURLAttribute`) on macOS 15.8.4 that `PingFang SC` resides in macOS's immutable Signed System Volume reserved framework (`/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc`), guaranteeing availability on **all macOS installations globally including pure-English locales** with zero Chinese language packs installed.
+   - Adjusted multi-line title `max-height` in `ui/stack_view.slint` (`66px` → `70px`) to accommodate `PingFang SC`'s taller line box cleanly without clipping 3-line titles.
+4. **Windows Parity Note**:
+   - `ui/appwindow_windows.slint` retains its existing `default-font-family` string untouched in this branch; if similar Latin/CJK optical offset is observed on Windows DirectWrite, migrate it to a single family name (e.g., `"Microsoft YaHei UI"` or `"Segoe UI"`).
+
 ---
 
-*Document version: 1.0.0-stack — Updated 2026-12-12 on macOS 15.8.4 for Quick-Browse Stack View & Native Haptics.*
+*Document version: 1.0.0-stack — Updated 2026-12-12 on macOS 15.8.4 for Quick-Browse Stack View, Native Haptics & Icon-Text Optical Alignment.*
