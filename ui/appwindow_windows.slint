@@ -1,5 +1,6 @@
 import { SlintPaperItem, SlintCategoryItem, SlintVaultItem, ThemeColors, I18nStrings } from "models.slint";
 import { ListView } from "std-widgets.slint";
+import { StackView } from "stack_view.slint";
 
 // =========================================================================
 // Metro UI Reusable Components (Windows 8 Modern UI Paradigm)
@@ -470,7 +471,13 @@ export component AppWindow inherits Window {
         about_tagline: "文献管理与伴生工作空间",
         about_desc: "基于 Rust 与 Slint 原生构建的高性能文献管理器。零 Web 运行时、零私有数据库锁定，以无损本地 Markdown 与古雅排版，让每一次学术研读回归专注与宁静。",
         about_tech_stack: "架构设计：Lucentia · 渲染引擎：Skia / Direct3D · 数据协议：Lossless YAML Frontmatter",
-        about_copyright: "© 2026 Lucentia. All rights reserved."
+        about_copyright: "© 2026 Lucentia. All rights reserved.",
+        view_stack: "卡片",
+        stack_prev: "上一张",
+        stack_next: "下一张",
+        stack_hint: "滚轮 / ↑↓ 翻阅卡片 · 点击上下露头卡边直达 · Esc 返回列表",
+        stack_empty_summary: "暂无速览备忘 — 可在右侧面板补充摘录",
+        unknown_authors: "未知作者"
     };
 
     in-out property <string> current-theme-id: "parchment";
@@ -526,6 +533,8 @@ export component AppWindow inherits Window {
     in-out property <bool> filter-active: root.search-query != "" || root.filter-stars-count > 0 || root.active-field != "" || root.active-project != "" || root.filter-tags-count > 0 || root.active-perspective != "all";
     in-out property <[SlintPaperItem]> items: [];
     in-out property <int> selected-index: -1;
+    in-out property <bool> stack-view-active: false;
+    in-out property <int> stack-index: 0;
     in-out property <string> status-bar-text: "就绪";
 
     // Inspector properties
@@ -573,6 +582,7 @@ export component AppWindow inherits Window {
     callback filter-tag-suggestions(string);
     callback apply-tag-suggestion(string);
     callback select-item(int);
+    callback trigger-haptic(int);
     callback choose-vault();
     callback refresh-vault();
 
@@ -1112,7 +1122,7 @@ export component AppWindow inherits Window {
                         HorizontalLayout {
                             padding-left: 16px;
                             padding-right: 16px;
-                            alignment: start;
+                            alignment: space-between;
 
                             Text {
                                 text: "\\ " + root.vault-name;
@@ -1121,6 +1131,52 @@ export component AppWindow inherits Window {
                                 font-weight: 600;
                                 vertical-alignment: center;
                                 overflow: elide;
+                            }
+
+                            Rectangle {
+                                height: 26px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: 4px;
+                                background: root.stack-view-active ? root.theme.accent.transparentize(84%) : (win-stack-touch.has-hover ? root.theme.surface1 : root.theme.surface0);
+                                border-width: 1px;
+                                border-color: root.stack-view-active ? root.theme.accent : root.theme.surface2;
+
+                                win-stack-touch := TouchArea {
+                                    clicked => {
+                                        root.star-filter-open = false;
+                                        root.stack-view-active = !root.stack-view-active;
+                                        if (root.stack-view-active && root.items.length > 0) {
+                                            root.stack-index = root.selected-index >= 0 ? root.selected-index : 0;
+                                            if (root.selected-index < 0) {
+                                                root.select-item(0);
+                                            }
+                                        }
+                                    }
+                                    mouse-cursor: pointer;
+                                }
+
+                                HorizontalLayout {
+                                    padding-left: 8px;
+                                    padding-right: 8px;
+                                    spacing: 5px;
+                                    alignment: center;
+
+                                    Image {
+                                        source: @image-url("icons/stack.svg");
+                                        width: 13px;
+                                        height: 13px;
+                                        colorize: root.stack-view-active ? root.theme.accent : root.theme.subtext1;
+                                        y: (parent.height - self.height) / 2;
+                                    }
+
+                                    Text {
+                                        text: root.strings.view_stack;
+                                        color: root.stack-view-active ? root.theme.accent : root.theme.text;
+                                        font-size: 11px;
+                                        font-weight: root.stack-view-active ? 700 : 500;
+                                        vertical-alignment: center;
+                                    }
+                                }
                             }
                         }
                     }
@@ -1201,7 +1257,34 @@ export component AppWindow inherits Window {
                         }
                     }
 
-                    if root.items.length > 0 : ListView {
+                    if root.items.length > 0 && root.stack-view-active : StackView {
+                        vertical-stretch: 1;
+                        items: root.items;
+                        theme: root.theme;
+                        strings: root.strings;
+                        brand-serif-font: root.brand-serif-font;
+                        current-index <=> root.stack-index;
+
+                        item-focused(idx) => {
+                            if (idx != root.selected-index) {
+                                root.select-item(idx);
+                            }
+                        }
+
+                        import-item(idx) => {
+                            root.import-item(idx);
+                        }
+
+                        exit-stack => {
+                            root.stack-view-active = false;
+                        }
+
+                        haptic-feedback(kind) => {
+                            root.trigger-haptic(kind);
+                        }
+                    }
+
+                    if root.items.length > 0 && !root.stack-view-active : ListView {
                         vertical-stretch: 1;
 
                         for item[idx] in root.items : Rectangle {

@@ -1298,3 +1298,96 @@ pub fn setup_macos_menu_bar(lang: &str) -> bool {
         true
     }
 }
+
+/// Triggers native macOS Force Touch trackpad haptic feedback for the Stack card deck.
+///
+/// `kind`:
+/// - `0`: Whisper-light hover tick when brushing a stacked card edge (`LevelChange`, 45ms cooldown,
+///        suppressed for 90ms after a flip so deck motion under the cursor never double-triggers).
+/// - `1`: Crisp card-flip detent (`Alignment` for deliberate single flips; automatically lightens
+///        to `LevelChange` during rapid riffling/scrubbing and caps at ~25Hz so ticks stay distinct
+///        and never blur together).
+#[cfg(target_os = "macos")]
+pub fn trigger_stack_haptic(kind: i32) {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+
+    struct HapticThrottle {
+        last_hover: Option<Instant>,
+        last_flip: Option<Instant>,
+    }
+
+    static THROTTLE: Mutex<HapticThrottle> = Mutex::new(HapticThrottle {
+        last_hover: None,
+        last_flip: None,
+    });
+
+    let now = Instant::now();
+    let pattern: isize = {
+        let mut guard = match THROTTLE.lock() {
+            Ok(g) => g,
+            Err(_) => return,
+        };
+
+        if kind == 0 {
+            // Suppress hover ticks right after a flip to prevent double-buzz when cards move under cursor
+            if let Some(last_flip) = guard.last_flip {
+                if now.duration_since(last_flip) < Duration::from_millis(90) {
+                    return;
+                }
+            }
+            if let Some(last_hover) = guard.last_hover {
+                if now.duration_since(last_hover) < Duration::from_millis(50) {
+                    return;
+                }
+            }
+            guard.last_hover = Some(now);
+            // NSHapticFeedbackPatternLevelChange (2): lightest crisp paper-edge micro-tick
+            2
+        } else {
+            let rapid = if let Some(last_flip) = guard.last_flip {
+                let elapsed = now.duration_since(last_flip);
+                // Minimum 40ms spacing (~25Hz cap) keeps every tick physically discrete on Taptic Engine
+                if elapsed < Duration::from_millis(40) {
+                    return;
+                }
+                elapsed < Duration::from_millis(105)
+            } else {
+                false
+            };
+            guard.last_flip = Some(now);
+            // Rapid riffling uses light LevelChange (2); deliberate single flips use crisp Alignment (1)
+            if rapid { 2 } else { 1 }
+        }
+    };
+
+    unsafe {
+        let cls = objc_getClass(b"NSHapticFeedbackManager\0".as_ptr() as *const _);
+        if cls.is_null() {
+            return;
+        }
+        let sel_default = sel_registerName(b"defaultPerformer\0".as_ptr() as *const _);
+        let msg_send_obj: unsafe extern "C" fn(
+            *const std::ffi::c_void,
+            *const std::ffi::c_void,
+        ) -> *mut std::ffi::c_void = std::mem::transmute(objc_msgSend.as_ptr());
+        let performer = msg_send_obj(cls as *const _, sel_default as *const _);
+        if performer.is_null() {
+            return;
+        }
+        let sel_perform = sel_registerName(
+            b"performFeedbackPattern:performanceTime:\0".as_ptr() as *const _,
+        );
+        let msg_send_perform: unsafe extern "C" fn(
+            *mut std::ffi::c_void,
+            *const std::ffi::c_void,
+            isize,
+            usize,
+        ) = std::mem::transmute(objc_msgSend.as_ptr());
+        // NSHapticFeedbackPerformanceTimeNow (1): immediate tactile response with zero draw-cycle lag
+        msg_send_perform(performer, sel_perform as *const _, pattern, 1usize);
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn trigger_stack_haptic(_kind: i32) {}

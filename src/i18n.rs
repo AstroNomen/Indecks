@@ -88,6 +88,12 @@ pub fn get_i18n_strings(lang: &str) -> I18nStrings {
             about_desc: "基于 Rust 与 Slint 原生构建的高性能文献 HUD。零 Web 运行时、零私有数据库锁定，以无损本地 Markdown 与古雅排版，让每一次学术阅读回归专注与宁静。".into(),
             about_tech_stack: "架构设计：Lucentia · 渲染引擎：Skia / Metal · 数据协议：Lossless YAML Frontmatter".into(),
             about_copyright: "© 2026 Lucentia. All rights reserved.".into(),
+            view_stack: "卡片".into(),
+            stack_prev: "上一张".into(),
+            stack_next: "下一张".into(),
+            stack_hint: "滚轮 / ↑↓ 翻阅卡片 · 点击上下露头卡边直达 · Esc 返回列表".into(),
+            stack_empty_summary: "暂无速览备忘 — 可在右侧面板补充摘录".into(),
+            unknown_authors: "未知作者".into(),
         }
     } else {
         I18nStrings {
@@ -176,6 +182,12 @@ pub fn get_i18n_strings(lang: &str) -> I18nStrings {
             about_desc: "A blazingly fast literature HUD natively crafted with Rust & Slint. Zero web runtime, zero proprietary database lock-in. Powered by lossless Markdown frontmatter and tranquil scholarly aesthetics.".into(),
             about_tech_stack: "Architecture: Lucentia · Engine: Skia / Metal · Data Protocol: Lossless YAML Frontmatter".into(),
             about_copyright: "© 2026 Lucentia. All rights reserved.".into(),
+            view_stack: "Stack".into(),
+            stack_prev: "Prev".into(),
+            stack_next: "Next".into(),
+            stack_hint: "Scroll or ↑↓ to flip · Click upper/lower tabs · Esc for list".into(),
+            stack_empty_summary: "No summary note yet — add takeaways in the inspector".into(),
+            unknown_authors: "Unknown Authors".into(),
         }
     }
 }

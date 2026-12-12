@@ -171,6 +171,16 @@ fn sync_ui(ui: &AppWindow, state: &AppState) {
     }
     ui.set_selected_index(selected_idx);
 
+    // Keep Stack view index clamped and synced with current selection
+    let clamped_stack = if selected_idx >= 0 {
+        selected_idx
+    } else if count == 0 {
+        0
+    } else {
+        ui.get_stack_index().clamp(0, (count as i32) - 1)
+    };
+    ui.set_stack_index(clamped_stack);
+
     // 5. Status text (clean, zero emoji)
     let status_str = if state.language == "zh" {
         if c_uncat > 0 {
@@ -451,6 +461,13 @@ fn main() -> Result<(), Box<dyn Error>> {
                 ui.set_selected_index(sel_idx);
                 sync_inspector(&ui, &state);
             }
+        });
+    }
+
+    // 6.5 macOS-exclusive Force Touch Haptic Feedback for Stack View
+    {
+        ui.on_trigger_haptic(move |kind| {
+            lx_index::vibrancy::trigger_stack_haptic(kind);
         });
     }
 

@@ -423,4 +423,31 @@ When wiring the macOS UI in `ui/appwindow_macos.slint` / `ui/appwindow.slint`:
 
 ---
 
-*Document version: 0.9.0 — Updated for Multi-Select Tag Filtering, Auto-Suggest & Dual-Platform Coordination.*
+---
+
+## 6. [2026-12-12] Physical Index-Card Stack View & macOS Native Haptics (v1.0.0 · branch `stack` · macOS 15.8.4)
+
+This section documents the experimental quick-browse **Stack View** (physical index-card deck) developed on local branch `stack` (`v1.0.0`, verified on macOS 15.8.4 Build `24H326`), together with shared cross-platform Slint/Rust parity hooks.
+
+### 6.1 Quick-Browse Bidirectional Stack View (`ui/stack_view.slint`, `ui/icons/stack.svg`)
+1. **Purpose & Toolbar Toggle**:
+   - Added a dedicated quick-browse mode toggle button in the middle main pane header (`"卡片"` in zh / `"Stack"` in en) using the new vector icon `ui/icons/stack.svg` (24×24 Lucide stroke style).
+   - Designed specifically for rapid literature scanning without replacing the default `ListView`; clicking the active toggle button or pressing `Esc` returns immediately to the standard list while preserving selection.
+2. **Symmetric Bidirectional Card-Drawer Physics**:
+   - Implemented `StackView` and `PhysicalIndexCard` in `ui/stack_view.slint` using a continuous animated `deck-pos` float (`cubic-bezier(0.22, 1.0, 0.36, 1.0)`) anchored on `center-idx = Math.round(deck-pos)` and painted back-to-front (`[4, -4, 3, -3, 2, -2, 1, -1, 0]`).
+   - **Upper stack (`+1..+4`)**: Upcoming cards fan upward behind the hero card with visible top index strips (`#idx`, star badge, filename/citekey, year, reading status); hovering lifts the tab `-7px`.
+   - **Center hero card (`0`)**: Brightened cotton-paper cardstock (`theme.base` blended with a 56% warm white wash) floating over a recessed `theme.crust` / `theme.mantle` tray so the active card stands out crisply while harmonizing with all 5 themes.
+   - **Lower stack (`-1..-4`)**: Already-flipped cards tuck smoothly beneath the hero card with deeper shading contrast and an exposed bottom index title strip so previously viewed items remain scannable and clickable (`+7px` hover nudge).
+   - **Input Ergonomics**: Supports trackpad/mouse wheel scrolling (with direction-reversal reset), keyboard (`↑`/`↓`/`←`/`→`/`j`/`k`/`Space`/`Home`/`End`/`Esc`), vertical drag-to-flip on the front card, direct clicks on upper/lower peeking edges, and an interactive bottom deck scrubber rail.
+3. **Shared Core & Localization Parity (`ui/models.slint`, `src/i18n.rs`, `src/main.rs`)**:
+   - Added 6 localized keys to `I18nStrings` (`view_stack`, `stack_prev`, `stack_next`, `stack_hint`, `stack_empty_summary`, `unknown_authors`) across `ui/models.slint`, `src/i18n.rs`, and all three `ui/appwindow*.slint` files.
+   - Declared `in-out property <bool> stack-view-active`, `in-out property <int> stack-index`, and `callback trigger-haptic(int)` across `ui/appwindow_macos.slint`, `ui/appwindow.slint`, and `ui/appwindow_windows.slint` for full cross-platform compilation parity.
+   - Updated `sync_ui()` in `src/main.rs` to clamp and synchronize `stack_index` whenever filters, search queries, or vaults change.
+4. **macOS-Exclusive Force Touch Haptic Feedback (`src/vibrancy.rs`)**:
+   - Added `pub fn trigger_stack_haptic(kind: i32)` in `src/vibrancy.rs`, invoking AppKit's `NSHapticFeedbackManager.defaultPerformer` via direct `libobjc` FFI under `#[cfg(target_os = "macos")]` (zero-cost no-op on Windows/Linux).
+   - **Hover (`kind == 0`)**: Whisper-light `NSHapticFeedbackPatternLevelChange (2)` with `50ms` cooldown and a `90ms` post-flip suppression window so deck motion underneath a stationary cursor never double-triggers.
+   - **Card Flip (`kind == 1`)**: Crisp `NSHapticFeedbackPatternAlignment (1)` for deliberate single flips; automatically lightens to `LevelChange (2)` during rapid scrolling/scrubbing (`<105ms` cadence) and enforces a `40ms` minimum spacing (~25Hz cap) with `NSHapticFeedbackPerformanceTimeNow (1)` to prevent tactile smearing.
+
+---
+
+*Document version: 1.0.0-stack — Updated 2026-12-12 on macOS 15.8.4 for Quick-Browse Stack View & Native Haptics.*
