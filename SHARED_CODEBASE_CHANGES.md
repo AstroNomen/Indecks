@@ -423,4 +423,70 @@ When wiring the macOS UI in `ui/appwindow_macos.slint` / `ui/appwindow.slint`:
 
 ---
 
-*Document version: 0.9.0 — Updated for Multi-Select Tag Filtering, Auto-Suggest & Dual-Platform Coordination.*
+---
+
+## 6. [2026-12-12] Physical Index-Card Stack View & macOS Native Haptics (v1.0.0 · branch `stack` · macOS 15.8.4)
+
+This section documents the experimental quick-browse **Stack View** (physical index-card deck) developed on local branch `stack` (`v1.0.0`, verified on macOS 15.8.4 Build `24H326`), together with shared cross-platform Slint/Rust parity hooks.
+
+### 6.1 Quick-Browse Bidirectional Stack View (`ui/stack_view.slint`, `ui/icons/stack.svg`)
+1. **Purpose & Toolbar Toggle**:
+   - Added a dedicated quick-browse mode toggle button in the middle main pane header (`"卡片"` in zh / `"Stack"` in en) using the new vector icon `ui/icons/stack.svg` (24×24 Lucide stroke style).
+   - Designed specifically for rapid literature scanning without replacing the default `ListView`; clicking the active toggle button or pressing `Esc` returns immediately to the standard list while preserving selection.
+2. **Symmetric Bidirectional Card-Drawer Physics**:
+   - Implemented `StackView` and `PhysicalIndexCard` in `ui/stack_view.slint` using a continuous animated `deck-pos` float (`cubic-bezier(0.22, 1.0, 0.36, 1.0)`) anchored on `center-idx = Math.round(deck-pos)` and painted back-to-front (`[4, -4, 3, -3, 2, -2, 1, -1, 0]`).
+   - **Upper stack (`+1..+4`)**: Upcoming cards fan upward behind the hero card with visible top index strips (`#idx`, star badge, filename/citekey, year, reading status); hovering lifts the tab `-7px`.
+   - **Center hero card (`0`)**: Brightened cotton-paper cardstock (`theme.base` blended with a 56% warm white wash) floating over a recessed `theme.crust` / `theme.mantle` tray so the active card stands out crisply while harmonizing with all 5 themes.
+   - **Lower stack (`-1..-4`)**: Already-flipped cards tuck smoothly beneath the hero card with deeper shading contrast and an exposed bottom index title strip so previously viewed items remain scannable and clickable (`+7px` hover nudge).
+   - **Input Ergonomics**: Supports trackpad/mouse wheel scrolling (with direction-reversal reset), keyboard (`↑`/`↓`/`←`/`→`/`j`/`k`/`Space`/`Home`/`End`/`Esc`), vertical drag-to-flip on the front card, direct clicks on upper/lower peeking edges, and an interactive bottom deck scrubber rail.
+3. **Shared Core & Localization Parity (`ui/models.slint`, `src/i18n.rs`, `src/main.rs`)**:
+   - Added 6 localized keys to `I18nStrings` (`view_stack`, `stack_prev`, `stack_next`, `stack_hint`, `stack_empty_summary`, `unknown_authors`) across `ui/models.slint`, `src/i18n.rs`, and all three `ui/appwindow*.slint` files.
+   - Declared `in-out property <bool> stack-view-active`, `in-out property <int> stack-index`, and `callback trigger-haptic(int)` across `ui/appwindow_macos.slint`, `ui/appwindow.slint`, and `ui/appwindow_windows.slint` for full cross-platform compilation parity.
+   - Updated `sync_ui()` in `src/main.rs` to clamp and synchronize `stack_index` whenever filters, search queries, or vaults change.
+4. **macOS-Exclusive Force Touch Haptic Feedback (`src/vibrancy.rs`)**:
+   - Added `pub fn trigger_stack_haptic(kind: i32)` in `src/vibrancy.rs`, invoking AppKit's `NSHapticFeedbackManager.defaultPerformer` via direct `libobjc` FFI under `#[cfg(target_os = "macos")]` (zero-cost no-op on Windows/Linux).
+   - **Hover (`kind == 0`)**: Whisper-light `NSHapticFeedbackPatternLevelChange (2)` with `50ms` cooldown and a `90ms` post-flip suppression window so deck motion underneath a stationary cursor never double-triggers.
+   - **Card Flip (`kind == 1`)**: Crisp `NSHapticFeedbackPatternAlignment (1)` for deliberate single flips; automatically lightens to `LevelChange (2)` during rapid scrolling/scrubbing (`<105ms` cadence) and enforces a `40ms` minimum spacing (~25Hz cap) with `NSHapticFeedbackPerformanceTimeNow (1)` to prevent tactile smearing.
+
+### 6.2 Optical Icon-Text Vertical Alignment Fix (`ui/appwindow_macos.slint`, `ui/appwindow.slint`, `ui/stack_view.slint`)
+1. **Problem**: Across icon-plus-text controls (sidebar perspective tabs, toolbar buttons, star/numeric badges, search box, and Stack card headers), Chinese labels aligned cleanly with icons while English letters and digits appeared shifted ~1px upward.
+2. **Root Cause (Verified via CoreText on macOS 15.8.4)**:
+   - Slint's `default-font-family` expects a single font family name rather than a CSS comma-separated fallback list.
+   - The previous string (`"-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', sans-serif"`) failed to match any font family in CoreText and silently fell back to `Helvetica` for Latin/digits (`12px`: `ascent = 9.24`, `descent = 2.76`, visual center of capitals/digits shifted `-0.78px` to `-1.06px` above line-box center), whereas CJK characters fell back to `PingFang SC` (`delta ≈ ±0.03px`).
+3. **Solution & Pure-English macOS Availability**:
+   - Changed `default-font-family` in `ui/appwindow_macos.slint` (and synced `ui/appwindow.slint`) to `"PingFang SC"`, unifying Latin, digits, and Chinese under a single vertical metric system (`+0.00px` to `+0.12px` center accuracy across all scripts).
+   - Verified via CoreText (`kCTFontURLAttribute`) on macOS 15.8.4 that `PingFang SC` resides in macOS's immutable Signed System Volume reserved framework (`/System/Library/PrivateFrameworks/FontServices.framework/Resources/Reserved/PingFangUI.ttc`), guaranteeing availability on **all macOS installations globally including pure-English locales** with zero Chinese language packs installed.
+   - Adjusted multi-line title `max-height` in `ui/stack_view.slint` (`66px` → `70px`) to accommodate `PingFang SC`'s taller line box cleanly without clipping 3-line titles.
+4. **Windows Parity Note**:
+   - `ui/appwindow_windows.slint` retains its existing `default-font-family` string untouched in this branch; if similar Latin/CJK optical offset is observed on Windows DirectWrite, migrate it to a single family name (e.g., `"Microsoft YaHei UI"` or `"Segoe UI"`).
+
+---
+
+## 7. [2026-12-12] Indecks v1.1.0 Rebrand, New APCA-Calibrated Themes & Layout Fixes (branch `macOS`)
+
+### 7.1 Brand Rename to `Indecks` & Version Bump (`v1.1.0`)
+1. **Crate, Binary & Metadata**:
+   - Renamed package in `Cargo.toml` from `lx-index` (`1.0.0`) to `indecks` (`1.1.0`); updated `src/main.rs` crate imports (`use indecks::...`), `build.rs` (`ProductName = "Indecks"`), `scripts/package_macos.sh` (`Indecks.app`, `com.lucentia.indecks`, `indecks-1.1.0-macOS.dmg`), and `scripts/package_windows.ps1` (`indecks.exe`, `indecks-1.1.0-windows-x64.zip`).
+   - Updated all UI titles, sidebar brand headers, About modals, macOS native menu bar & fullscreen title (`src/vibrancy.rs`), folder picker prompts (`src/ops.rs`), bilingual localization (`src/i18n.rs`), and bilingual documentation (`README.md`, `README_zh.md`) to **Indecks** (`v1.1.0`).
+2. **Lossless Config Migration (`src/state.rs`)**:
+   - Updated primary config path to `<config_dir>/indecks/config.yaml` while retaining automatic read fallback to legacy `<config_dir>/lx-index/config.yaml` so existing users preserve vaults and preferences seamlessly on upgrade.
+
+### 7.2 Two New APCA-Calibrated Color Schemes (`src/theme.rs`, `src/i18n.rs`, `ui/models.slint`, `ui/appwindow*.slint`)
+1. **`Persimoon Dawn` (`id: "persimoon_dawn"`, Chinese: `柿月破晓 · Persimoon Dawn`) — New Default**:
+   - Designed from `persimoon.md` / `persimoon.html` (`Persimoon Dawn` flavor) and calibrated against APCA (Lc) contrast targets while respecting all Persimoon guardrails (surface-only `minttint`, no light-mode `apricite`/`blushsky` text, and deep sea ink `#243447` strictly reserved for primary typography, never decorative elements).
+   - Uses `Maple` (`#BE5D65`, APCA `Lc +61.3` on `#F5F2EB`, `Lc -74.4` white button text) as primary action accent, twilight pink-purple (`#855A92`, `Lc +69.2`) as secondary/tag accent, and twilight lavender (`#5B649E`, `Lc +70.2`), mint (`#337872`), celadon (`#467554`), and amber (`#9E6F28`) for semantic status roles.
+   - `AppTheme::default()`, `AppTheme::by_id()` fallback, `AppState::new()`, and all Slint default `theme` / `current-theme-id` properties now default to `persimoon_dawn` (preserving explicit `"parchment"` backward compatibility).
+2. **`Everforest` (`id: "everforest"`, Chinese: `幽林常青 · Everforest`)**:
+   - Soft sage-cream paper (`#F3EFE0` / `#EAE5D2` / `#E0DAC5`) paired with deepened, low-glare forest slate ink (`#394642`, APCA `Lc +83.3`), deep evergreen pine (`#2F6B53`, `Lc +71.4`, white button text `Lc -86.2`), and deep moss (`#4F6D24`, `Lc +69.9`).
+3. **Scrollable Theme Picker**:
+   - Wrapped the Settings → Color Palette list (now 7 themes) in a `Flickable` across `ui/appwindow.slint`, `ui/appwindow_macos.slint`, and `ui/appwindow_windows.slint` to prevent vertical overflow.
+
+### 7.3 Visual Layout Bug Fixes (`ui/appwindow.slint`, `ui/appwindow_macos.slint`, `ui/appwindow_windows.slint`)
+1. **Center Pane Status Bar Misplacement**:
+   - Fixed a nesting bug where the bottom document-count status bar (`root.status-bar-text`) and its top divider were accidentally placed inside `if root.star-filter-open : Rectangle`, causing the bar to be hidden normally and appear floating in the vertical center of Pane 2 when opening the star filter popover. Moved both elements into Pane 2's main `VerticalLayout` bottom.
+2. **Inspector Tags Cloud Overlap & Section Spacing**:
+   - Wrapped `inspector-tags` and `inspector-projects` `FlexboxLayout` blocks inside explicit `Rectangle { height: <cloud>.preferred-height; ... width: parent.width; }` containers so Slint accurately accounts for wrapped multi-row heights, and removed the redundant divider under Tags Manager in `ui/appwindow.slint` / `ui/appwindow_macos.slint` that previously cut through the final tag row and compressed spacing before System Actions.
+
+---
+
+*Document version: 1.1.0 — Updated 2026-12-12 on macOS for Indecks v1.1.0 rebrand, Persimoon Dawn & Everforest themes, and UI layout fixes.*

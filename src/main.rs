@@ -5,16 +5,16 @@ use std::sync::{Arc, Mutex};
 
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 
-use lx_index::i18n::get_i18n_strings;
-use lx_index::models::PaperStatus;
-use lx_index::ops::{
+use indecks::i18n::get_i18n_strings;
+use indecks::models::PaperStatus;
+use indecks::ops::{
     copy_bibtex_to_clipboard, copy_citekey_to_clipboard, pick_folder, reveal_in_file_manager,
 };
-use lx_index::state::AppState;
+use indecks::state::AppState;
 #[cfg(target_os = "macos")]
-use lx_index::vibrancy::{setup_macos_menu_bar, setup_macos_vibrancy};
-use lx_index::watcher::{create_shared_watcher, restart_watcher, SharedWatcher};
-use lx_index::{AppWindow, SlintCategoryItem, SlintPaperItem, SlintVaultItem};
+use indecks::vibrancy::{setup_macos_menu_bar, setup_macos_vibrancy};
+use indecks::watcher::{create_shared_watcher, restart_watcher, SharedWatcher};
+use indecks::{AppWindow, SlintCategoryItem, SlintPaperItem, SlintVaultItem};
 
 fn sync_ui(ui: &AppWindow, state: &AppState) {
     // 0. Sync Theme & Localization & Version
@@ -170,6 +170,16 @@ fn sync_ui(ui: &AppWindow, state: &AppState) {
         }
     }
     ui.set_selected_index(selected_idx);
+
+    // Keep Stack view index clamped and synced with current selection
+    let clamped_stack = if selected_idx >= 0 {
+        selected_idx
+    } else if count == 0 {
+        0
+    } else {
+        ui.get_stack_index().clamp(0, (count as i32) - 1)
+    };
+    ui.set_stack_index(clamped_stack);
 
     // 5. Status text (clean, zero emoji)
     let status_str = if state.language == "zh" {
@@ -451,6 +461,13 @@ fn main() -> Result<(), Box<dyn Error>> {
                 ui.set_selected_index(sel_idx);
                 sync_inspector(&ui, &state);
             }
+        });
+    }
+
+    // 6.5 macOS-exclusive Force Touch Haptic Feedback for Stack View
+    {
+        ui.on_trigger_haptic(move |kind| {
+            indecks::vibrancy::trigger_stack_haptic(kind);
         });
     }
 
@@ -964,16 +981,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     #[cfg(target_os = "windows")]
     {
         ui.on_window_drag(move || {
-            lx_index::ops::window_drag();
+            indecks::ops::window_drag();
         });
         ui.on_window_minimize(move || {
-            lx_index::ops::window_minimize();
+            indecks::ops::window_minimize();
         });
         ui.on_window_toggle_maximize(move || {
-            lx_index::ops::window_toggle_maximize();
+            indecks::ops::window_toggle_maximize();
         });
         ui.on_window_close(move || {
-            lx_index::ops::window_close();
+            indecks::ops::window_close();
         });
         ui.set_window_no_frame(true);
     }
@@ -995,7 +1012,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             slint::TimerMode::SingleShot,
             std::time::Duration::from_millis(60),
             move || {
-                lx_index::ops::setup_windows_window();
+                indecks::ops::setup_windows_window();
             },
         );
         t

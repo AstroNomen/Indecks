@@ -2290,6 +2290,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6e44b0a4eaa4c82f441d50a963f2d5f05a787240aeee097597033e72accfd22f"
 
 [[package]]
+name = "indecks"
+version = "1.1.0"
+dependencies = [
+ "arboard",
+ "dirs",
+ "notify",
+ "open",
+ "rfd",
+ "serde",
+ "serde_yaml",
+ "slint",
+ "slint-build",
+ "trash",
+ "walkdir",
+ "winres",
+]
+
+[[package]]
 name = "indexmap"
 version = "2.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2660,24 +2678,6 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
-
-[[package]]
-name = "lx-index"
-version = "1.0.0"
-dependencies = [
- "arboard",
- "dirs",
- "notify",
- "open",
- "rfd",
- "serde",
- "serde_yaml",
- "slint",
- "slint-build",
- "trash",
- "walkdir",
- "winres",
-]
 
 [[package]]
 name = "lyon_algorithms"

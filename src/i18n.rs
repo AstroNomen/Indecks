@@ -3,7 +3,7 @@ use crate::I18nStrings;
 pub fn get_i18n_strings(lang: &str) -> I18nStrings {
     if lang == "zh" {
         I18nStrings {
-            app_title: "lx Index - 文献管理 HUD".into(),
+            app_title: "Indecks - 文献管理 HUD".into(),
             perspectives_header: "文献视角".into(),
             all_items: "全部文献".into(),
             unread: "未读".into(),
@@ -71,9 +71,13 @@ pub fn get_i18n_strings(lang: &str) -> I18nStrings {
             cancel: "取消".into(),
             active_vault: "当前使用中".into(),
             switch_vault: "切换到此库".into(),
-            unmanage_hint: "注：移除仅从 lx Index 取消管理，绝不会删除本地磁盘上的任何文献文件。".into(),
+            unmanage_hint: "注：移除仅从 Indecks 取消管理，绝不会删除本地磁盘上的任何文献文件。".into(),
             close: "完成".into(),
-            theme_parchment_title: "羊皮古雅 · Parchment Warm (默认推荐)".into(),
+            theme_persimoon_dawn_title: "柿月破晓 · Persimoon Dawn (默认推荐)".into(),
+            theme_persimoon_dawn_desc: "莫兰迪晨霭道林纸底色，深海星墨搭配暮柿粉橙点睛，温润通透且久看护眼。".into(),
+            theme_everforest_title: "幽林常青 · Everforest".into(),
+            theme_everforest_desc: "温润森林绿调与柔和米白纸底，松青与苔绿自然交织，舒缓减压适合长时研读。".into(),
+            theme_parchment_title: "羊皮古雅 · Parchment Warm".into(),
             theme_parchment_desc: "温润微黄羊皮纸底色，深邃典雅古墨字体，尽显藏书楼古籍书香。".into(),
             theme_rose_pine_title: "暮光晨曦 · Rosé Pine Dawn".into(),
             theme_rose_pine_desc: "经典暮光柔和色系，优雅微醺紫调与暖白纸底，静谧舒适。".into(),
@@ -88,10 +92,16 @@ pub fn get_i18n_strings(lang: &str) -> I18nStrings {
             about_desc: "基于 Rust 与 Slint 原生构建的高性能文献 HUD。零 Web 运行时、零私有数据库锁定，以无损本地 Markdown 与古雅排版，让每一次学术阅读回归专注与宁静。".into(),
             about_tech_stack: "架构设计：Lucentia · 渲染引擎：Skia / Metal · 数据协议：Lossless YAML Frontmatter".into(),
             about_copyright: "© 2026 Lucentia. All rights reserved.".into(),
+            view_stack: "卡片".into(),
+            stack_prev: "上一张".into(),
+            stack_next: "下一张".into(),
+            stack_hint: "滚轮 / ↑↓ 翻阅卡片 · 点击上下露头卡边直达 · Esc 返回列表".into(),
+            stack_empty_summary: "暂无速览备忘 — 可在右侧面板补充摘录".into(),
+            unknown_authors: "未知作者".into(),
         }
     } else {
         I18nStrings {
-            app_title: "lx Index - Literature HUD".into(),
+            app_title: "Indecks - Literature HUD".into(),
             perspectives_header: "PERSPECTIVES".into(),
             all_items: "All Items".into(),
             unread: "Unread".into(),
@@ -159,9 +169,13 @@ pub fn get_i18n_strings(lang: &str) -> I18nStrings {
             cancel: "Cancel".into(),
             active_vault: "Active Vault".into(),
             switch_vault: "Switch to Vault".into(),
-            unmanage_hint: "Note: Unmanaging removes the vault from lx Index only; local files are never deleted.".into(),
+            unmanage_hint: "Note: Unmanaging removes the vault from Indecks only; local files are never deleted.".into(),
             close: "Done".into(),
-            theme_parchment_title: "Parchment Warm (Default)".into(),
+            theme_persimoon_dawn_title: "Persimoon Dawn (Default)".into(),
+            theme_persimoon_dawn_desc: "Morandi morning-mist paper with deep astral ink and persimmon accents, calm and legible.".into(),
+            theme_everforest_title: "Everforest".into(),
+            theme_everforest_desc: "Comfortable warm forest-green palette on soft cream paper, crafted to ease eye strain.".into(),
+            theme_parchment_title: "Parchment Warm".into(),
             theme_parchment_desc: "Warm aged-parchment background with deep ink typography, inspired by vintage archive collections.".into(),
             theme_rose_pine_title: "Rosé Pine Dawn".into(),
             theme_rose_pine_desc: "Serene morning light palette with muted pine and rose accents on warm paper.".into(),
@@ -176,6 +190,12 @@ pub fn get_i18n_strings(lang: &str) -> I18nStrings {
             about_desc: "A blazingly fast literature HUD natively crafted with Rust & Slint. Zero web runtime, zero proprietary database lock-in. Powered by lossless Markdown frontmatter and tranquil scholarly aesthetics.".into(),
             about_tech_stack: "Architecture: Lucentia · Engine: Skia / Metal · Data Protocol: Lossless YAML Frontmatter".into(),
             about_copyright: "© 2026 Lucentia. All rights reserved.".into(),
+            view_stack: "Stack".into(),
+            stack_prev: "Prev".into(),
+            stack_next: "Next".into(),
+            stack_hint: "Scroll or ↑↓ to flip · Click upper/lower tabs · Esc for list".into(),
+            stack_empty_summary: "No summary note yet — add takeaways in the inspector".into(),
+            unknown_authors: "Unknown Authors".into(),
         }
     }
 }

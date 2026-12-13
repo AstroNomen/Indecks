@@ -335,7 +335,7 @@ unsafe extern "C" fn on_window_will_enter_fullscreen(
             std::mem::transmute(objc_msgSend.as_ptr());
         msg_send_bool(win, sel_set_titlebar_transparent as _, false);
 
-        // 2. Make title visible so macOS renders centered "lx Index" in the drop-down titlebar
+        // 2. Make title visible so macOS renders centered "Indecks" in the drop-down titlebar
         let sel_set_title_visibility = sel_registerName(b"setTitleVisibility:\0".as_ptr() as *const _);
         let msg_send_usize: unsafe extern "C" fn(*mut std::ffi::c_void, *const std::ffi::c_void, usize) =
             std::mem::transmute(objc_msgSend.as_ptr());
@@ -965,12 +965,12 @@ unsafe fn apply_vibrancy_to_nswindow(window: *mut std::ffi::c_void) {
     // titleVisibility = NSWindowTitleHidden (1)
     msg_send_usize_set(window, sel_set_title_visibility as _, 1);
 
-    // Set window title to "lx Index" (used in fullscreen centered titlebar)
+    // Set window title to "Indecks" (used in fullscreen centered titlebar)
     let ns_str_cls = objc_getClass(b"NSString\0".as_ptr() as *const _);
     let sel_str_with_utf8 = sel_registerName(b"stringWithUTF8String:\0".as_ptr() as *const _);
     let msg_send_str: unsafe extern "C" fn(*const std::ffi::c_void, *const std::ffi::c_void, *const std::ffi::c_char) -> *mut std::ffi::c_void =
         std::mem::transmute(objc_msgSend.as_ptr());
-    let title_ns_str = msg_send_str(ns_str_cls as _, sel_str_with_utf8 as _, b"lx Index\0".as_ptr() as _);
+    let title_ns_str = msg_send_str(ns_str_cls as _, sel_str_with_utf8 as _, b"Indecks\0".as_ptr() as _);
     let msg_send_ptr: unsafe extern "C" fn(*mut std::ffi::c_void, *const std::ffi::c_void, *mut std::ffi::c_void) =
         std::mem::transmute(objc_msgSend.as_ptr());
     msg_send_ptr(window, sel_set_title as _, title_ns_str);
@@ -1174,16 +1174,16 @@ pub fn setup_macos_menu_bar(lang: &str) -> bool {
         // Create Main Menu Bar
         let main_menu = create_menu("MainMenu");
 
-        // 1. App Submenu (lx-Index)
-        let app_menu_item = create_item("lx-Index");
-        let app_menu = create_menu("lx-Index");
-        add_item_to_menu(app_menu, if is_zh { "关于 lx-Index" } else { "About lx-Index" }, Some(b"orderFrontStandardAboutPanel:\0"), "", None);
+        // 1. App Submenu (Indecks)
+        let app_menu_item = create_item("Indecks");
+        let app_menu = create_menu("Indecks");
+        add_item_to_menu(app_menu, if is_zh { "关于 Indecks" } else { "About Indecks" }, Some(b"orderFrontStandardAboutPanel:\0"), "", None);
         add_sep(app_menu);
-        add_item_to_menu(app_menu, if is_zh { "隐藏 lx-Index" } else { "Hide lx-Index" }, Some(b"hide:\0"), "h", None);
+        add_item_to_menu(app_menu, if is_zh { "隐藏 Indecks" } else { "Hide Indecks" }, Some(b"hide:\0"), "h", None);
         add_item_to_menu(app_menu, if is_zh { "隐藏其他" } else { "Hide Others" }, Some(b"hideOtherApplications:\0"), "h", Some((1 << 20) | (1 << 19))); // Cmd + Opt + H
         add_item_to_menu(app_menu, if is_zh { "显示全部" } else { "Show All" }, Some(b"unhideAllApplications:\0"), "", None);
         add_sep(app_menu);
-        add_item_to_menu(app_menu, if is_zh { "退出 lx-Index" } else { "Quit lx-Index" }, Some(b"terminate:\0"), "q", None);
+        add_item_to_menu(app_menu, if is_zh { "退出 Indecks" } else { "Quit Indecks" }, Some(b"terminate:\0"), "q", None);
         msg_send_void_obj(app_menu_item, sel_set_submenu as _, app_menu);
         msg_send_void_obj(main_menu, sel_add_item as _, app_menu_item);
 
@@ -1298,3 +1298,96 @@ pub fn setup_macos_menu_bar(lang: &str) -> bool {
         true
     }
 }
+
+/// Triggers native macOS Force Touch trackpad haptic feedback for the Stack card deck.
+///
+/// `kind`:
+/// - `0`: Whisper-light hover tick when brushing a stacked card edge (`LevelChange`, 45ms cooldown,
+///        suppressed for 90ms after a flip so deck motion under the cursor never double-triggers).
+/// - `1`: Crisp card-flip detent (`Alignment` for deliberate single flips; automatically lightens
+///        to `LevelChange` during rapid riffling/scrubbing and caps at ~25Hz so ticks stay distinct
+///        and never blur together).
+#[cfg(target_os = "macos")]
+pub fn trigger_stack_haptic(kind: i32) {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+
+    struct HapticThrottle {
+        last_hover: Option<Instant>,
+        last_flip: Option<Instant>,
+    }
+
+    static THROTTLE: Mutex<HapticThrottle> = Mutex::new(HapticThrottle {
+        last_hover: None,
+        last_flip: None,
+    });
+
+    let now = Instant::now();
+    let pattern: isize = {
+        let mut guard = match THROTTLE.lock() {
+            Ok(g) => g,
+            Err(_) => return,
+        };
+
+        if kind == 0 {
+            // Suppress hover ticks right after a flip to prevent double-buzz when cards move under cursor
+            if let Some(last_flip) = guard.last_flip {
+                if now.duration_since(last_flip) < Duration::from_millis(90) {
+                    return;
+                }
+            }
+            if let Some(last_hover) = guard.last_hover {
+                if now.duration_since(last_hover) < Duration::from_millis(50) {
+                    return;
+                }
+            }
+            guard.last_hover = Some(now);
+            // NSHapticFeedbackPatternLevelChange (2): lightest crisp paper-edge micro-tick
+            2
+        } else {
+            let rapid = if let Some(last_flip) = guard.last_flip {
+                let elapsed = now.duration_since(last_flip);
+                // Minimum 40ms spacing (~25Hz cap) keeps every tick physically discrete on Taptic Engine
+                if elapsed < Duration::from_millis(40) {
+                    return;
+                }
+                elapsed < Duration::from_millis(105)
+            } else {
+                false
+            };
+            guard.last_flip = Some(now);
+            // Rapid riffling uses light LevelChange (2); deliberate single flips use crisp Alignment (1)
+            if rapid { 2 } else { 1 }
+        }
+    };
+
+    unsafe {
+        let cls = objc_getClass(b"NSHapticFeedbackManager\0".as_ptr() as *const _);
+        if cls.is_null() {
+            return;
+        }
+        let sel_default = sel_registerName(b"defaultPerformer\0".as_ptr() as *const _);
+        let msg_send_obj: unsafe extern "C" fn(
+            *const std::ffi::c_void,
+            *const std::ffi::c_void,
+        ) -> *mut std::ffi::c_void = std::mem::transmute(objc_msgSend.as_ptr());
+        let performer = msg_send_obj(cls as *const _, sel_default as *const _);
+        if performer.is_null() {
+            return;
+        }
+        let sel_perform = sel_registerName(
+            b"performFeedbackPattern:performanceTime:\0".as_ptr() as *const _,
+        );
+        let msg_send_perform: unsafe extern "C" fn(
+            *mut std::ffi::c_void,
+            *const std::ffi::c_void,
+            isize,
+            usize,
+        ) = std::mem::transmute(objc_msgSend.as_ptr());
+        // NSHapticFeedbackPerformanceTimeNow (1): immediate tactile response with zero draw-cycle lag
+        msg_send_perform(performer, sel_perform as *const _, pattern, 1usize);
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn trigger_stack_haptic(_kind: i32) {}

@@ -47,7 +47,7 @@ pub fn pick_folder() -> Option<PathBuf> {
     {
         let output = std::process::Command::new("osascript")
             .arg("-e")
-            .arg("POSIX path of (choose folder with prompt \"Select lx Index Literature Vault\")")
+            .arg("POSIX path of (choose folder with prompt \"Select Indecks Literature Vault\")")
             .output()
             .ok()?;
         if output.status.success() {
@@ -62,14 +62,14 @@ pub fn pick_folder() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
         rfd::FileDialog::new()
-            .set_title("Select lx Index Literature Vault")
+            .set_title("Select Indecks Literature Vault")
             .pick_folder()
     }
 
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         rfd::FileDialog::new()
-            .set_title("Select lx Index Literature Vault")
+            .set_title("Select Indecks Literature Vault")
             .pick_folder()
     }
 }

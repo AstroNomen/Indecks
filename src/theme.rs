@@ -67,7 +67,99 @@ pub struct AppTheme {
 }
 
 impl AppTheme {
-    /// 米黄古雅·羊皮纸书香 (Parchment - Default)
+    /// 柿月破晓 · Persimoon Dawn (Default)
+    /// Strictly obeys Persimoon v2.5 guardrails & APCA contrast targets (body Lc 91, accents Lc 63-71):
+    /// - Surface-only `minttint` is never used as foreground text
+    /// - Light-mode `apricite` / `blushsky` are never used for text
+    /// - Deep ink `#243447` is strictly reserved for primary typography, never decorative elements
+    /// - Warm Persimmon (`#BF5652`) primary + Twilight Pink-Purple (`#855A92`) secondary for warm harmony on `#F5F2EB`
+    pub fn persimoon_dawn() -> Self {
+        Self {
+            id: "persimoon_dawn".to_string(),
+            name_en: "Persimoon Dawn".to_string(),
+            name_zh: "柿月破晓 · Persimoon Dawn".to_string(),
+            rosewater: "#bf5652".to_string(), // Persimmon (暮柿暖红 · APCA Lc 63)
+            flamingo: "#b85456".to_string(),  // Stamp (火漆印红 · APCA Lc 65)
+            pink: "#9c5274".to_string(),      // Maple-Plum (绯枫粉紫 · APCA Lc 69)
+            mauve: "#be5d65".to_string(),     // Maple (霜秋绯枫 · 品牌主操作色 · APCA Lc 61 / 按钮白字 Lc -74)
+            red: "#a84448".to_string(),       // Stamp Deep (火漆印红 · APCA Lc 71)
+            maroon: "#b85456".to_string(),    // Stamp (火漆印红)
+            peach: "#855a92".to_string(),     // Iris-Pink (暮霭粉紫 · 标签/次级强调 · APCA Lc 69)
+            yellow: "#9e6f28".to_string(),    // Amber (银杏琥珀金 · APCA Lc 63)
+            green: "#467554".to_string(),     // Celadon (若竹浅草绿 · APCA Lc 69)
+            teal: "#337872".to_string(),      // Mint (清透薄荷青 · APCA Lc 68)
+            sky: "#337872".to_string(),       // Mint (清透薄荷青)
+            sapphire: "#5b649e".to_string(),  // Lavender-Twilight (星云蓝紫 · APCA Lc 70)
+            blue: "#5b649e".to_string(),      // Lavender-Twilight (未读徽章 · APCA Lc 70)
+            lavender: "#855a92".to_string(),  // Iris-Pink (暮霭粉紫 · APCA Lc 69)
+            text: "#243447".to_string(),      // Ink (星海主墨 · 仅作正文主墨 · APCA Lc 91)
+            subtext1: "#4c5a70".to_string(),  // Subtle (钢笔次文 · APCA Lc 77)
+            subtext0: "#606e82".to_string(),  // Subtle -> Muted 过渡
+            overlay2: "#6b768a".to_string(),
+            overlay1: "#768094".to_string(),  // Muted (星灰注释 · APCA Lc 59)
+            overlay0: "#8f98aa".to_string(),
+            surface2: "#c2b9aa".to_string(),  // Envelope 强调边框
+            surface1: "#d4ccbe".to_string(),  // Envelope 过渡态
+            surface0: "#e2dcd0".to_string(),  // Envelope (信封边框)
+            base: "#f5f2eb".to_string(),      // Base (主画布底 · 晨霭道林纸)
+            mantle: "#ebe6dc".to_string(),    // Mantle (次级底槽，与主画布拉开层次)
+            crust: "#dfd8ca".to_string(),     // 顶栏/分割底
+            accent: "#be5d65".to_string(),    // Maple (霜秋绯枫)
+            accent_secondary: "#855a92".to_string(), // Iris-Pink (暮霭粉紫)
+            discard_bg: "#56637a20".to_string(),
+            discard_fg: "#56637a".to_string(), // Subtle (非主墨装饰，APCA Lc 73)
+            reset_bg: "#e2dcd066".to_string(),
+            reset_hover_bg: "#e2dcd0".to_string(),
+            reset_border: "#c2b9aa".to_string(),
+            reset_fg: "#4c5a70".to_string(),
+        }
+    }
+
+    /// 幽林常青 · Everforest (APCA Eye-Comfort Calibrated)
+    /// Soft sage-cream parchment with deepened pine/moss/cedar inks (body Lc 83, accents Lc 64-71, zero neon glare)
+    pub fn everforest() -> Self {
+        Self {
+            id: "everforest".to_string(),
+            name_en: "Everforest".to_string(),
+            name_zh: "幽林常青 · Everforest".to_string(),
+            rosewater: "#a85626".to_string(), // Cedar (林间雪松橙 · APCA Lc 66)
+            flamingo: "#ae4141".to_string(),  // Berry (浆果红 · APCA Lc 69)
+            pink: "#874e78".to_string(),      // Plum (林梅紫 · APCA Lc 71)
+            mauve: "#2f6b53".to_string(),     // Pine (常青松绿 · 主操作色 · APCA Lc 71)
+            red: "#ae4141".to_string(),       // Berry Red (沉稳浆果红 · APCA Lc 69)
+            maroon: "#9c3b3b".to_string(),
+            peach: "#a85626".to_string(),     // Cedar (沉稳雪松橙 · APCA Lc 66)
+            yellow: "#966918".to_string(),    // Ochre (林间赭金 · APCA Lc 64)
+            green: "#4f6d24".to_string(),     // Moss (沉稳苔藓绿 · APCA Lc 70)
+            teal: "#2f6b53".to_string(),      // Pine (常青松绿 · APCA Lc 71)
+            sky: "#2e6785".to_string(),       // Slate Blue (林溪青蓝 · APCA Lc 71)
+            sapphire: "#2e6785".to_string(),
+            blue: "#2e6785".to_string(),      // Slate Blue (林溪青蓝 · APCA Lc 71)
+            lavender: "#874e78".to_string(),  // Plum (林梅紫 · APCA Lc 71)
+            text: "#394642".to_string(),      // Deep Forest Slate (深林墨青 · APCA Lc 83)
+            subtext1: "#53635c".to_string(),  // Forest Secondary (APCA Lc 72)
+            subtext0: "#63736b".to_string(),
+            overlay2: "#6b7a71".to_string(),
+            overlay1: "#738278".to_string(),  // Sage Muted (APCA Lc 58)
+            overlay0: "#8f9c92".to_string(),
+            surface2: "#bcc0ab".to_string(),  // Soft sage border
+            surface1: "#d5d0ba".to_string(),
+            surface0: "#e2ddc8".to_string(),
+            base: "#f3efe0".to_string(),      // Misty sage-cream paper
+            mantle: "#eae5d2".to_string(),    // Moss-tinted sidebar
+            crust: "#e0dac5".to_string(),
+            accent: "#2f6b53".to_string(),    // Pine (常青松绿)
+            accent_secondary: "#4f6d24".to_string(), // Moss (苔藓绿)
+            discard_bg: "#53635c24".to_string(),
+            discard_fg: "#394642".to_string(),
+            reset_bg: "#e2ddc888".to_string(),
+            reset_hover_bg: "#d5d0ba".to_string(),
+            reset_border: "#bcc0ab".to_string(),
+            reset_fg: "#53635c".to_string(),
+        }
+    }
+
+    /// 米黄古雅·羊皮纸书香 (Parchment)
     pub fn parchment() -> Self {
         Self {
             id: "parchment".to_string(),
@@ -284,16 +376,21 @@ impl AppTheme {
 
     pub fn by_id(id: &str) -> Self {
         match id {
+            "persimoon_dawn" | "persimoon-dawn" | "persimoon" | "dawn" => Self::persimoon_dawn(),
+            "everforest" | "everforest_light" | "everforest-light" => Self::everforest(),
+            "parchment" => Self::parchment(),
             "solarized_light" | "solarized" => Self::solarized_light(),
             "antique_ivory" | "ivory" => Self::antique_ivory(),
             "rose_pine_dawn" | "rose-pine" | "rose_pine" => Self::rose_pine_dawn(),
             "catppuccin_latte" | "latte" | "catppuccin" => Self::catppuccin_latte(),
-            _ => Self::parchment(),
+            _ => Self::persimoon_dawn(),
         }
     }
 
     pub fn all_themes() -> Vec<Self> {
         vec![
+            Self::persimoon_dawn(),
+            Self::everforest(),
             Self::parchment(),
             Self::rose_pine_dawn(),
             Self::solarized_light(),
@@ -345,6 +442,6 @@ impl AppTheme {
 
 impl Default for AppTheme {
     fn default() -> Self {
-        Self::parchment()
+        Self::persimoon_dawn()
     }
 }

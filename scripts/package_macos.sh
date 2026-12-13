@@ -2,16 +2,16 @@
 set -euo pipefail
 
 echo "============================================="
-echo " Packaging lx Index for macOS (Apple Silicon)"
+echo " Packaging Indecks for macOS (Apple Silicon)"
 echo "============================================="
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(grep '^version' "${PROJECT_ROOT}/Cargo.toml" | head -n1 | cut -d '"' -f2)"
-RELEASE_BIN="${PROJECT_ROOT}/target/release/lx-index"
+RELEASE_BIN="${PROJECT_ROOT}/target/release/indecks"
 DIST_DIR="${PROJECT_ROOT}/target/release/bundle/osx"
-APP_NAME="lx Index.app"
+APP_NAME="Indecks.app"
 APP_DIR="${DIST_DIR}/${APP_NAME}"
-DMG_PATH="${PROJECT_ROOT}/target/release/lx-index-${VERSION}-macOS.dmg"
+DMG_PATH="${PROJECT_ROOT}/target/release/indecks-${VERSION}-macOS.dmg"
 
 # 1. Always build latest release binary
 echo "Building release binary with cargo build --release..."
@@ -24,8 +24,8 @@ mkdir -p "${APP_DIR}/Contents/MacOS"
 mkdir -p "${APP_DIR}/Contents/Resources"
 
 # 3. Copy executable
-cp "${RELEASE_BIN}" "${APP_DIR}/Contents/MacOS/lx-index"
-chmod +x "${APP_DIR}/Contents/MacOS/lx-index"
+cp "${RELEASE_BIN}" "${APP_DIR}/Contents/MacOS/indecks"
+chmod +x "${APP_DIR}/Contents/MacOS/indecks"
 
 # 4. Generate Info.plist
 cat > "${APP_DIR}/Contents/Info.plist" << EOF
@@ -41,17 +41,17 @@ cat > "${APP_DIR}/Contents/Info.plist" << EOF
         <string>en</string>
     </array>
     <key>CFBundleDisplayName</key>
-    <string>lx Index</string>
+    <string>Indecks</string>
     <key>CFBundleExecutable</key>
-    <string>lx-index</string>
+    <string>indecks</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>com.lucentia.lxindex</string>
+    <string>com.lucentia.indecks</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>lx Index</string>
+    <string>Indecks</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -82,14 +82,14 @@ echo "Building macOS .dmg disk image..."
 rm -f "${DMG_PATH}"
 
 # Create temporary staging directory for DMG with /Applications symlink
-DMG_STAGING="/tmp/lx_index_dmg_staging"
+DMG_STAGING="/tmp/indecks_dmg_staging"
 rm -rf "${DMG_STAGING}"
 mkdir -p "${DMG_STAGING}"
 cp -R "${APP_DIR}" "${DMG_STAGING}/"
 ln -s /Applications "${DMG_STAGING}/Applications"
 
 hdiutil create \
-    -volname "lx Index" \
+    -volname "Indecks" \
     -srcfolder "${DMG_STAGING}" \
     -ov \
     -format UDZO \

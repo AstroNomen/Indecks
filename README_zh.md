@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/icon_256.png" width="128" height="128" alt="lx-Index Logo" />
-  <h1>lx-Index</h1>
+  <img src="assets/icon_256.png" width="128" height="128" alt="Indecks Logo" />
+  <h1>Indecks</h1>
   <p>面向学术研究者的本地优先文献管理与沉浸式工作台。</p>
 
 <p>
@@ -19,7 +19,7 @@
 
 ## 概述
 
-lx-Index 是一款原生编译的本地优先（Local-First）桌面文献管理工具。文献元数据、阅读状态与项目归属通过标准 Markdown YAML Frontmatter 进行无损同步与读写。
+Indecks 是一款原生编译的本地优先（Local-First）桌面文献管理工具。文献元数据、阅读状态与项目归属通过标准 Markdown YAML Frontmatter 进行无损同步与读写。
 
 ---
 
@@ -47,23 +47,23 @@ lx-Index 是一款原生编译的本地优先（Local-First）桌面文献管理
 
 ### macOS (Apple Silicon 芯片)
 
-1. 下载 `lx-index-1.0.0-macOS.dmg`。
-2. 双击打开磁盘镜像，将 `lx Index.app` 拖移至 `/Applications` 应用程序文件夹。
+1. 下载 `indecks-1.1.0-macOS.dmg`。
+2. 双击打开磁盘镜像，将 `Indecks.app` 拖移至 `/Applications` 应用程序文件夹。
 3. **安全拦截提示（Gatekeeper 说明）**：由于开源社区分发版本未购买昂贵的苹果开发者商业签名证书，首次运行可能弹出“无法验证开发者”或“已损坏”提示。可通过以下方式正常启动：
-   - 在访达（Finder）的“应用程序”中，**右键（或按住 Control 点击）** `lx Index.app`，并在弹出菜单中点击 **打开**；或
+   - 在访达（Finder）的“应用程序”中，**右键（或按住 Control 点击）** `Indecks.app`，并在弹出菜单中点击 **打开**；或
    - 打开“终端（Terminal）”，执行以下命令移除隔离属性：
 
      ```bash
-     xattr -cr "/Applications/lx Index.app"
+     xattr -cr "/Applications/Indecks.app"
      ```
 
 *Intel 处理器 Mac 用户说明*：官方预编译 DMG 镜像专为 Apple Silicon (`aarch64`) 编译。若您使用的是 Intel 芯片的 Mac，请参照下文从源码编译。
 
 ### Windows (x64 64位系统)
 
-1. 下载 `lx-index-1.0.0-windows-x64.zip`。
+1. 下载 `indecks-1.1.0-windows-x64.zip`。
 2. 解压压缩包到任意本地文件夹。
-3. 直接双击运行 `lx-index.exe`。
+3. 直接双击运行 `indecks.exe`。
    - 本软件为绿色便携应用，无需安装、不写注册表、无需管理员权限。
 
 ### 从源码编译
@@ -81,14 +81,14 @@ cargo build --release
 
 编译产物位于：
 
-- **macOS**：`target/release/lx-index`
-- **Windows**：`target\release\lx-index.exe`
+- **macOS**：`target/release/indecks`
+- **Windows**：`target\release\indecks.exe`
 
 ---
 
 ## 文献库（Vault）结构与元数据协议
 
-lx-Index 将文献组织在被称为 **Vault（文献库）** 的本地文件夹中。Vault 按照学术领域建立子目录，由原版 PDF 文件与配套的 Markdown 伴生笔记组成。
+Indecks 将文献组织在被称为 **Vault（文献库）** 的本地文件夹中。Vault 按照学术领域建立子目录，由原版 PDF 文件与配套的 Markdown 伴生笔记组成。
 
 ### 推荐目录结构
 
@@ -160,8 +160,8 @@ bibtex: |
 
 | 操作系统平台 | 配置文件路径                                         |
 | ------------ | ---------------------------------------------------- |
-| macOS        | `~/Library/Application Support/lx-index/config.yaml` |
-| Windows      | `%APPDATA%\lx-index\config.yaml`                     |
+| macOS        | `~/Library/Application Support/indecks/config.yaml` |
+| Windows      | `%APPDATA%\indecks\config.yaml`                     |
 
 配置文件为标准可读的 YAML 格式，可直接备份或在不同工作站之间迁移。
 
